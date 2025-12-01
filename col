@@ -1,0 +1,338 @@
+-- Roblox UI Library: SmoothUI
+-- This is a custom UI library for Roblox with smooth animations, draggable elements, customizable edges, toggles, buttons, sliders, and multiple themes.
+-- Usage: Require this module and use its functions to create UI elements.
+
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local SmoothUI = {}
+
+-- Default settings
+SmoothUI.Settings = {
+    EdgeStyle = "Smooth", -- "Smooth" or "Sharp"
+    SmoothnessIntensity = 0.5, -- 0 to 1, affects tween speed
+    Theme = "Dark" -- Current theme
+}
+
+-- Themes: Define color schemes
+SmoothUI.Themes = {
+    Dark = {
+        Background = Color3.fromRGB(30, 30, 30),
+        Secondary = Color3.fromRGB(50, 50, 50),
+        Accent = Color3.fromRGB(100, 100, 100),
+        Text = Color3.fromRGB(255, 255, 255),
+        Button = Color3.fromRGB(70, 70, 70),
+        ButtonHover = Color3.fromRGB(90, 90, 90),
+        ToggleOn = Color3.fromRGB(0, 255, 0),
+        ToggleOff = Color3.fromRGB(255, 0, 0)
+    },
+    Light = {
+        Background = Color3.fromRGB(240, 240, 240),
+        Secondary = Color3.fromRGB(220, 220, 220),
+        Accent = Color3.fromRGB(200, 200, 200),
+        Text = Color3.fromRGB(0, 0, 0),
+        Button = Color3.fromRGB(180, 180, 180),
+        ButtonHover = Color3.fromRGB(160, 160, 160),
+        ToggleOn = Color3.fromRGB(0, 200, 0),
+        ToggleOff = Color3.fromRGB(200, 0, 0)
+    },
+    Blue = {
+        Background = Color3.fromRGB(20, 20, 50),
+        Secondary = Color3.fromRGB(40, 40, 80),
+        Accent = Color3.fromRGB(60, 60, 120),
+        Text = Color3.fromRGB(255, 255, 255),
+        Button = Color3.fromRGB(80, 80, 150),
+        ButtonHover = Color3.fromRGB(100, 100, 170),
+        ToggleOn = Color3.fromRGB(0, 255, 255),
+        ToggleOff = Color3.fromRGB(255, 100, 100)
+    },
+    Red = {
+        Background = Color3.fromRGB(50, 20, 20),
+        Secondary = Color3.fromRGB(80, 40, 40),
+        Accent = Color3.fromRGB(120, 60, 60),
+        Text = Color3.fromRGB(255, 255, 255),
+        Button = Color3.fromRGB(150, 80, 80),
+        ButtonHover = Color3.fromRGB(170, 100, 100),
+        ToggleOn = Color3.fromRGB(255, 0, 0),
+        ToggleOff = Color3.fromRGB(100, 255, 100)
+    },
+    Green = {
+        Background = Color3.fromRGB(20, 50, 20),
+        Secondary = Color3.fromRGB(40, 80, 40),
+        Accent = Color3.fromRGB(60, 120, 60),
+        Text = Color3.fromRGB(255, 255, 255),
+        Button = Color3.fromRGB(80, 150, 80),
+        ButtonHover = Color3.fromRGB(100, 170, 100),
+        ToggleOn = Color3.fromRGB(0, 255, 0),
+        ToggleOff = Color3.fromRGB(255, 100, 100)
+    },
+    Purple = {
+        Background = Color3.fromRGB(50, 20, 50),
+        Secondary = Color3.fromRGB(80, 40, 80),
+        Accent = Color3.fromRGB(120, 60, 120),
+        Text = Color3.fromRGB(255, 255, 255),
+        Button = Color3.fromRGB(150, 80, 150),
+        ButtonHover = Color3.fromRGB(170, 100, 170),
+        ToggleOn = Color3.fromRGB(255, 0, 255),
+        ToggleOff = Color3.fromRGB(100, 255, 100)
+    },
+    Orange = {
+        Background = Color3.fromRGB(50, 30, 10),
+        Secondary = Color3.fromRGB(80, 50, 20),
+        Accent = Color3.fromRGB(120, 70, 30),
+        Text = Color3.fromRGB(255, 255, 255),
+        Button = Color3.fromRGB(150, 100, 50),
+        ButtonHover = Color3.fromRGB(170, 120, 70),
+        ToggleOn = Color3.fromRGB(255, 165, 0),
+        ToggleOff = Color3.fromRGB(100, 100, 255)
+    },
+    Pink = {
+        Background = Color3.fromRGB(50, 20, 40),
+        Secondary = Color3.fromRGB(80, 40, 60),
+        Accent = Color3.fromRGB(120, 60, 90),
+        Text = Color3.fromRGB(255, 255, 255),
+        Button = Color3.fromRGB(150, 80, 120),
+        ButtonHover = Color3.fromRGB(170, 100, 140),
+        ToggleOn = Color3.fromRGB(255, 0, 150),
+        ToggleOff = Color3.fromRGB(100, 255, 100)
+    },
+    Teal = {
+        Background = Color3.fromRGB(20, 50, 50),
+        Secondary = Color3.fromRGB(40, 80, 80),
+        Accent = Color3.fromRGB(60, 120, 120),
+        Text = Color3.fromRGB(255, 255, 255),
+        Button = Color3.fromRGB(80, 150, 150),
+        ButtonHover = Color3.fromRGB(100, 170, 170),
+        ToggleOn = Color3.fromRGB(0, 255, 150),
+        ToggleOff = Color3.fromRGB(255, 100, 100)
+    },
+    Gray = {
+        Background = Color3.fromRGB(100, 100, 100),
+        Secondary = Color3.fromRGB(120, 120, 120),
+        Accent = Color3.fromRGB(140, 140, 140),
+        Text = Color3.fromRGB(0, 0, 0),
+        Button = Color3.fromRGB(160, 160, 160),
+        ButtonHover = Color3.fromRGB(180, 180, 180),
+        ToggleOn = Color3.fromRGB(0, 200, 200),
+        ToggleOff = Color3.fromRGB(200, 0, 0)
+    }
+}
+
+-- Helper function to apply theme
+local function ApplyTheme(element, theme)
+    if element:IsA("Frame") or element:IsA("TextButton") or element:IsA("TextLabel") then
+        element.BackgroundColor3 = theme.Background
+        if element:IsA("TextLabel") or element:IsA("TextButton") then
+            element.TextColor3 = theme.Text
+        end
+    end
+end
+
+-- Helper function to apply edge style
+local function ApplyEdgeStyle(element, style)
+    if style == "Smooth" then
+        local corner = element:FindFirstChild("UICorner") or Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 8)
+        corner.Parent = element
+    elseif style == "Sharp" then
+        local corner = element:FindFirstChild("UICorner")
+        if corner then corner:Destroy() end
+    end
+end
+
+-- Create a draggable frame
+function SmoothUI:CreateDraggableFrame(parent, size, position)
+    local frame = Instance.new("Frame")
+    frame.Size = size
+    frame.Position = position
+    frame.BackgroundColor3 = self.Themes[self.Settings.Theme].Background
+    frame.BorderSizePixel = 0
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = parent
+
+    ApplyEdgeStyle(frame, self.Settings.EdgeStyle)
+    ApplyTheme(frame, self.Themes[self.Settings.Theme])
+
+    -- Smooth dragging
+    local dragTween
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            local startPos = frame.Position
+            local startMouse = UserInputService:GetMouseLocation()
+            local connection
+            connection = UserInputService.InputChanged:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseMovement then
+                    local delta = UserInputService:GetMouseLocation() - startMouse
+                    local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+                    if dragTween then dragTween:Cancel() end
+                    dragTween = TweenService:Create(frame, TweenInfo.new(self.Settings.SmoothnessIntensity, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = newPos})
+                    dragTween:Play()
+                end
+            end)
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    connection:Disconnect()
+                end
+            end)
+        end
+    end)
+
+    return frame
+end
+
+-- Create a button
+function SmoothUI:CreateButton(parent, text, size, position, callback)
+    local button = Instance.new("TextButton")
+    button.Size = size
+    button.Position = position
+    button.Text = text
+    button.BackgroundColor3 = self.Themes[self.Settings.Theme].Button
+    button.TextColor3 = self.Themes[self.Settings.Theme].Text
+    button.BorderSizePixel = 0
+    button.Font = Enum.Font.SourceSansBold
+    button.TextSize = 18
+    button.Parent = parent
+
+    ApplyEdgeStyle(button, self.Settings.EdgeStyle)
+
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = self.Themes[self.Settings.Theme].ButtonHover}):Play()
+    end)
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = self.Themes[self.Settings.Theme].Button}):Play()
+    end)
+    button.MouseButton1Click:Connect(callback)
+
+    return button
+end
+
+-- Create a toggle
+function SmoothUI:CreateToggle(parent, text, size, position, defaultState, callback)
+    local toggleFrame = Instance.new("Frame")
+    toggleFrame.Size = size
+    toggleFrame.Position = position
+    toggleFrame.BackgroundColor3 = self.Themes[self.Settings.Theme].Secondary
+    toggleFrame.BorderSizePixel = 0
+    toggleFrame.Parent = parent
+
+    ApplyEdgeStyle(toggleFrame, self.Settings.EdgeStyle)
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.7, 0, 1, 0)
+    label.Position = UDim2.new(0, 0, 0, 0)
+    label.Text = text
+    label.BackgroundTransparency = 1
+    label.TextColor3 = self.Themes[self.Settings.Theme].Text
+    label.Font = Enum.Font.SourceSans
+    label.TextSize = 16
+    label.Parent = toggleFrame
+
+    local toggleButton = Instance.new("TextButton")
+    toggleButton.Size = UDim2.new(0.2, 0, 0.8, 0)
+    toggleButton.Position = UDim2.new(0.75, 0, 0.1, 0)
+    toggleButton.Text = ""
+    toggleButton.BackgroundColor3 = defaultState and self.Themes[self.Settings.Theme].ToggleOn or self.Themes[self.Settings.Theme].ToggleOff
+    toggleButton.BorderSizePixel = 0
+    toggleButton.Parent = toggleFrame
+
+    ApplyEdgeStyle(toggleButton, self.Settings.EdgeStyle)
+
+    local state = defaultState
+    toggleButton.MouseButton1Click:Connect(function()
+        state = not state
+        TweenService:Create(toggleButton, TweenInfo.new(0.2), {BackgroundColor3 = state and self.Themes[self.Settings.Theme].ToggleOn or self.Themes[self.Settings.Theme].ToggleOff}):Play()
+        callback(state)
+    end)
+
+    return toggleFrame
+end
+
+-- Create a slider
+function SmoothUI:CreateSlider(parent, text, size, position, min, max, default, callback)
+    local sliderFrame = Instance.new("Frame")
+    sliderFrame.Size = size
+    sliderFrame.Position = position
+    sliderFrame.BackgroundColor3 = self.Themes[self.Settings.Theme].Secondary
+    sliderFrame.BorderSizePixel = 0
+    sliderFrame.Parent = parent
+
+    ApplyEdgeStyle(sliderFrame, self.Settings.EdgeStyle)
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.3, 0, 1, 0)
+    label.Position = UDim2.new(0, 0, 0, 0)
+    label.Text = text
+    label.BackgroundTransparency = 1
+    label.TextColor3 = self.Themes[self.Settings.Theme].Text
+    label.Font = Enum.Font.SourceSans
+    label.TextSize = 16
+    label.Parent = sliderFrame
+
+    local sliderBar = Instance.new("Frame")
+    sliderBar.Size = UDim2.new(0.6, 0, 0.2, 0)
+    sliderBar.Position = UDim2.new(0.35, 0, 0.4, 0)
+    sliderBar.BackgroundColor3 = self.Themes[self.Settings.Theme].Accent
+    sliderBar.BorderSizePixel = 0
+    sliderBar.Parent = sliderFrame
+
+    ApplyEdgeStyle(sliderBar, self.Settings.EdgeStyle)
+
+    local sliderHandle = Instance.new("Frame")
+    sliderHandle.Size = UDim2.new(0.1, 0, 1.5, 0)
+    sliderHandle.Position = UDim2.new((default - min) / (max - min) - 0.05, 0, -0.25, 0)
+    sliderHandle.BackgroundColor3 = self.Themes[self.Settings.Theme].Button
+    sliderHandle.BorderSizePixel = 0
+    sliderHandle.Parent = sliderBar
+
+    ApplyEdgeStyle(sliderHandle, self.Settings.EdgeStyle)
+
+    local value = default
+    local dragging = false
+
+    sliderHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local mousePos = UserInputService:GetMouseLocation()
+            local relativePos = (mousePos.X - sliderBar.AbsolutePosition.X) / sliderBar.AbsoluteSize.X
+            relativePos = math.clamp(relativePos, 0, 1)
+            value = min + (max - min) * relativePos
+            TweenService:Create(sliderHandle, TweenInfo.new(self.Settings.SmoothnessIntensity), {Position = UDim2.new(relativePos - 0.05, 0, -0.25, 0)}):Play()
+            callback(value)
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+
+    return sliderFrame
+end
+
+-- Function to change theme
+function SmoothUI:SetTheme(themeName)
+    if self.Themes[themeName] then
+        self.Settings.Theme = themeName
+        -- Note: In a real implementation, you'd need to update all existing elements, but for simplicity, this sets the default.
+    end
+end
+
+-- Function to change edge style
+function SmoothUI:SetEdgeStyle(style)
+    self.Settings.EdgeStyle = style
+    -- Again, update existing elements if needed.
+end
+
+-- Function to set smoothness intensity
+function SmoothUI:SetSmoothness(intensity)
+    self.Settings.SmoothnessIntensity = math.clamp(intensity, 0, 1)
+end
+
+return SmoothUI
